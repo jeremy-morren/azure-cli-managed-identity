@@ -105,9 +105,8 @@ public class TokenService : ITokenService
     /// </summary>
     private void LogResponse(MsiTokenResponse response)
     {
-        var notBefore = DateTimeOffset.FromUnixTimeSeconds(response.NotBefore);
         var expiresAt = DateTimeOffset.FromUnixTimeSeconds(response.ExpiresOn);
-        var validFor = expiresAt - notBefore;
+        var validFor = TimeSpan.FromSeconds(response.ExpiresIn);
         _logger.Information("Acquired access token. Resource: {Resource}. Valid for: {ValidFor:g}. Expires At: {ExpiresAt:yyyy-MM-dd HH:mm:ss zzz}",
             response.Resource, validFor, expiresAt);
     }
