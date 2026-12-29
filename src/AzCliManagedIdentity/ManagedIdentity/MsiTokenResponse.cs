@@ -21,6 +21,8 @@ public class MsiTokenResponse
 
         var handler = new JwtSecurityTokenHandler();
         _jwtToken = handler.ReadJwtToken(accessToken.Token);
+
+        ExpiresIn = Math.Max(0, ExpiresOn - DateTimeOffset.UtcNow.ToUnixTimeSeconds());
     }
 
     public string TokenType => _accessToken.TokenType;
@@ -33,7 +35,14 @@ public class MsiTokenResponse
 
     public long NotBefore => GetClaimValueLong("nbf");
 
-    public long ExpiresIn => ExpiresOn - GetClaimValueLong("iat");
+    /// <summary>
+    /// The number of seconds until the token expires, from when the response was created.
+    /// </summary>
+    /// <remarks>
+    /// This is not the token's full lifetime, because the Azure CLI returns cached tokens that may have been issued some time ago.
+    /// MSAL treats this value as seconds from now, and uses it instead of <see cref="ExpiresOn"/> if it comes last in the response.
+    /// </remarks>
+    public long ExpiresIn { get; }
     
     private long GetClaimValueLong(string claimType)
     {
